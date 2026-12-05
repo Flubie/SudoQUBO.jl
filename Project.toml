@@ -1,0 +1,7 @@
+name = "SudoQUBO"
+uuid = "70456b19-7f31-43d0-8641-672e17d67f85"
+authors = ["Flubie sstefff iviannaa"]
+version = "1.0.0-DEV"
+
+[compat]
+julia = "1.11"
