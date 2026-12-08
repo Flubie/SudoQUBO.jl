@@ -2,8 +2,8 @@
 ## THE MESS I MADE
 - I wrote in the template user="Flubie" and authors="Flubie sstefff iviannaa"
   this can be edited at any point (it's just a template after all)
-- I already added some dependencies:
-  CSV,JuMP,QUBO,SparseArrays
+- I already added ~some~ more dependencies:
+  Revise,CSV,JuMP,QUBO,ToQUBO,QUBOTools,SparseArrays
   and for the test environment
   JuMP,Random
   We can add more at any point, but I didn't want to install 10 packages just for us to use like 4 of them
@@ -44,12 +44,14 @@
   julia> q = initFrom(<input-puzzle-in-matrix-form>)
   julia> energy(q,<input-answer-in-matrix-form>)
   ```
-- fill src/energy.jl with utility methods for using an qubo.jl-object
-- (9.) ``fillQUBOWith(qubo::SudokuQUBO,grid::AbstractMatrix{<:Integer})`` returns the energy of the proposed solution-grid\
+- fill src/energy.jl with utility methods for using an qubo.jl-object\
+  UPDATE: I used the matrices from QUBO to compute something, that looks like the energy-function for (9.), but it does not use the formular shown in the paper\
+  If that provided function looks sufficient, you may not need to implement (9.) afterall... but if you do implement them, I hope it is equal to this
+- (9.) optional: ``fillQUBOWith(q::SudokuQUBO,grid::AbstractMatrix{<:Integer})`` returns the energy of the proposed solution-grid\
      basicly, the grid defines all unset binary vars\
      so you compute ``x' * Q * x + const`` with ``x`` stemming from ``grid`` and ``Q`` and ``const`` stemming from ``qubo``\
      maybe you define a helper method that converts ``grid`` into a vector ``x`` first and then work on this?
-- (10.) ``useTheSum(qubo::SudokuQUBO,grid::AbstractMatrix{<:Integer})``\
+- (10.) ``useTheSum(q::SudokuQUBO,grid::AbstractMatrix{<:Integer})``\
      optional, but good to show, that everything works correctly\
      again, the grid defines all unset binary vars\
      but you compute ``sum( sum(x_i - 1) )^2`` getting the same result as above, but this method should be slower than the above one
