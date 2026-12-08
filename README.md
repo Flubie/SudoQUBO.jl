@@ -37,13 +37,13 @@
      maybe not matrices, maybe you prefer strings\
      maybe this is so simple, it is not worth being its own method
 - (8.) fill src/qubo.jl with an complex object that is inited by a given sudoku_grid and then holds all necessary binary vars and rules\
-  something of the nature of ``E(x) = x' * Q * x + const``\
-  there should not be a single binary variable, which we know the value of\
-  aka 'hints' remove ALL binary vars from that cell, but also\
-  remove all binary vars in that row/column/block, do not set them to 0 by adding a constraint, they must be removed\
-  and all rules should be able to work with less vars\
-  Everything else, is up to you...
-- optional: our qubo.jl-object should be easily translatable into something JuMP understands, aka we can test that the constraints we give actually make a solution possible
+  Flubie: the basic run down:
+  ```
+  > julia --project
+  julia> using SudoQUBO
+  julia> q = initFrom(<input-puzzle-in-matrix-form>)
+  julia> energy(q,<input-answer-in-matrix-form>)
+  ```
 - fill src/energy.jl with utility methods for using an qubo.jl-object
 - (9.) ``fillQUBOWith(qubo::SudokuQUBO,grid::AbstractMatrix{<:Integer})`` returns the energy of the proposed solution-grid\
      basicly, the grid defines all unset binary vars\
