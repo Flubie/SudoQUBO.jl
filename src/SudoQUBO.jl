@@ -18,6 +18,6 @@ include("energy.jl")
 # at the end we have like an interactive shell, with pre-defined functions
 
 # defined in qubo.jl
-export SudokuQUBO, initFrom, energy #, puzzle, answer, toGrid
+export SudokuQUBO, initFrom, energy, usedVars #, puzzle, answer, toGrid
 
 end

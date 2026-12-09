@@ -131,3 +131,11 @@ energy(q::SudokuQUBO,grid::AbstractMatrix{Int}) = energy(q.model,[grid[r,c] == d
 # And if you think, that it would've been simpler to add a list for the order in which we added the vars
 # then you'd be right again!
 # ...but you would use more memory, would you not? (just use an extra list next time...)
+"""
+    usedVars(q::SudokuQUBO)
+returns all 3-tuples (row,column,digit) of q.x, but in order of initialization as a Vector
+meaning the binary vector can be directly computed from it
+"""
+function usedVars(q::SudokuQUBO)
+	return [(r,c,d) for d in 1:9, c in 1:9, r in 1:9 if haskey(q.x,(r,c,d))]
+end
