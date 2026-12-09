@@ -1,7 +1,13 @@
 # TODO can be removed later
 const puzzle = ".9...12...3..284.6.6.....8..7....14..2..5.7....3.....2.1.9........7.5....872.6..4" # "5984612.3731528496264397.81879632145426159738153..4962615943827342785619987216354"
 const answer = "598461273731528496264397581879632145426159738153874962615943827342785619987216354"
-
+"""
+    SudokuQUBO
+an object that holds
+...the puzzle it was inited with
+...the model it created based on that puzzle
+...a dictionary of all vars created for that puzzle
+"""
 struct SudokuQUBO
 	puzzle::Matrix{Int}
 	model::Model
@@ -103,10 +109,10 @@ function initFrom(grid::AbstractMatrix{<:Integer})
 end
 """
     energy(model,x::Vector{Int})
-extracts the energy function from the model
+extracts the energy function from the model and calculates the energy using the binary vector x
 """
 function energy(model,x::Vector{Int})
-	# - I do not check x for correct size
+	# - I do not check x for correct size or if it's binary
 	m = QUBOTools.backend(model)
 	n, lin, quad, scale, off = ToQUBO.qubo(m,:dense) # TODO I do not know what scale is
 	return x'*lin + x'*quad*x + off

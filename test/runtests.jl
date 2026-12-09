@@ -3,4 +3,44 @@ using Test
 
 @testset "SudoQUBO.jl" begin
     # Write your tests here.
+    @testset "qubo.jl" begin # I guess this is how you write testcases
+    	# a puzzle from the file
+    	puzzle = 
+    	[ 0  9  0  0  0  1  2  0  0 ;
+          0  3  0  0  2  8  4  0  6 ;
+          0  6  0  0  0  0  0  8  0 ;
+          0  7  0  0  0  0  1  4  0 ;
+          0  2  0  0  5  0  7  0  0 ;
+          0  0  3  0  0  0  0  0  2 ;
+          0  1  0  9  0  0  0  0  0 ;
+          0  0  0  7  0  5  0  0  0 ;
+          0  8  7  2  0  6  0  0  4 ]
+	
+    	answer = 
+    	[ 5  9  8  4  6  1  2  7  3 ;
+ 	  7  3  1  5  2  8  4  9  6 ;
+ 	  2  6  4  3  9  7  5  8  1 ;
+ 	  8  7  9  6  3  2  1  4  5 ;
+ 	  4  2  6  1  5  9  7  3  8 ;
+ 	  1  5  3  8  7  4  9  6  2 ;
+ 	  6  1  5  9  4  3  8  2  7 ;
+ 	  3  4  2  7  8  5  6  1  9 ;
+ 	  9  8  7  2  1  6  3  5  4 ]
+    	wrong_answer = # first digit is swapped
+    	[ 1  9  8  4  6  1  2  7  3 ;
+ 	  7  3  1  5  2  8  4  9  6 ;
+ 	  2  6  4  3  9  7  5  8  1 ;
+ 	  8  7  9  6  3  2  1  4  5 ;
+ 	  4  2  6  1  5  9  7  3  8 ;
+ 	  1  5  3  8  7  4  9  6  2 ;
+ 	  6  1  5  9  4  3  8  2  7 ;
+ 	  3  4  2  7  8  5  6  1  9 ;
+ 	  9  8  7  2  1  6  3  5  4 ]
+    	
+    	q = initFrom(puzzle)
+    	
+    	@test 0.0 == energy(q,answer)
+    	
+    	@test 0.0 <= energy(q,wrong_answer)
+    end
 end
