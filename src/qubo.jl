@@ -5,8 +5,9 @@ const answer = "5984612737315284962643975818796321454261597381538749626159438273
     SudokuQUBO
 an object that holds
 ...the puzzle it was inited with
-...the model it created based on that puzzle
+...the sparse matrix Q and offset based on that puzzle
 ...a dictionary of all vars created for that puzzle
+...a vector holding the order of the created vars (and just so happens to translate the vars into indeces for the matrix Q, what a coincidence)
 """
 struct SudokuQUBO
 	puzzle::Matrix{Int}
