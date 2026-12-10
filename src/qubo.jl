@@ -31,11 +31,11 @@ end
 block_index(r::Integer,c::Integer) = 3*div(r-1,3)+div(c-1,3)+1 # maps a (r,c)-pair to a number from 1 to 9
 block_tuple(b::Integer) = [(3*div(b-1,3)+i,3*rem(b-1,3)+j) for i in 1:3 for j in 1:3] # maps a number from 1 to 9 to a list of (r,c)-pairs
 """
-    initFrom(grid::AbstractMatrix{<:Integer},lambda=1.0)
-constructs the minimal amount of binary variables (at least in this uniary-representation) and constraints using lambda as penalty
+    initFrom(grid::AbstractMatrix{<:Integer},penalty=1.0)
+constructs the minimal amount of binary variables (at least in this uniary-representation) and constraints using penalty as penalty
 and returns a SudokuQUBO object holding the puzzle, the QUBO matrix, the offset, the used vars as Dict{} and as Vector{}
 """
-function initFrom(grid::AbstractMatrix{<:Integer},lambda=1.0)
+function initFrom(grid::AbstractMatrix{<:Integer},penalty=1.0)
 	# - I do not check if the grid is valid
 	# size(grid) == (9,9)
 	# all(v -> 0 <= v <= 9, grid)
@@ -79,15 +79,15 @@ function initFrom(grid::AbstractMatrix{<:Integer},lambda=1.0)
 			# diagonal entries (aka linear entries)
 			push!(I,a)
 			push!(J,a)
-			push!(V,-lambda)
+			push!(V,-penalty)
 			# non-diagonal entries (aka quadratic)
 			for b in rule[i+1:end]
 				push!(I,a)
 				push!(J,b)
-				push!(V,2*lambda)
+				push!(V,2*penalty)
 			end
 		end
-		off += lambda
+		off += penalty
 	end
 	@info "all vars created"
 	
