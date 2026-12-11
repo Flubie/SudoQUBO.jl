@@ -129,9 +129,7 @@ end
     energy(model,x::Vector{Int})
 extracts the energy function from the matrix and calculates the energy using the binary vector x
 """
-function energy(q::SudokuQUBO,x::AbstractVector{Int})
-	return x'*q.Q*x + q.offset
-end
+energy(q::SudokuQUBO,x::AbstractVector{Int}) = x'*q.Q*x + q.offset
 """
     energy(q::SudokuQUBO,grid::AbstractMatrix{Int})
 instead of figuring out which value in the vector represents what
@@ -145,6 +143,4 @@ energy(q::SudokuQUBO,grid::AbstractMatrix{Int}) = energy(q,sparsevec([i for (i,(
 returns all 3-tuples (row,column,digit) of q, but in order of initialization as a Vector
 meaning the binary vector can be directly computed from it
 """
-function usedVars(q::SudokuQUBO)
-	return q.id
-end
+usedVars(q::SudokuQUBO) = q.id

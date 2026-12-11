@@ -10,14 +10,13 @@ using SparseArrays # TODO limit what you use from this package
 
 include("puzzles.jl") # IO, conversion and utility methods for working on sudoku-grids
 include("qubo.jl")
-include("energy.jl")
 
-# TODO export everything defined in puzzles.jl that may be needed here
-#export readLineFrom, readAllFrom # and more
-# TODO same goes for the other two
-# at the end we have like an interactive shell, with pre-defined functions
+# defined in puzzles.jl
+export readLineFrom, readAllFrom, convertToGrid, convertToString, printPretty, boxIndeces, isSolution, isSameSolution
 
 # defined in qubo.jl
 export SudokuQUBO, initFrom, energy, usedVars #, puzzle, answer, toGrid
+
+# at the end we have like an interactive shell, with pre-defined functions
 
 end
