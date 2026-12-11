@@ -127,7 +127,7 @@ function initFrom(grid::AbstractMatrix{<:Integer},penalty=1.0)
 end
 """
     energy(model,x::Vector{Int})
-extracts the energy function from the model and calculates the energy using the binary vector x
+extracts the energy function from the matrix and calculates the energy using the binary vector x
 """
 function energy(q::SudokuQUBO,x::AbstractVector{Int})
 	return x'*q.Q*x + q.offset
@@ -142,9 +142,9 @@ energy(q::SudokuQUBO,grid::AbstractMatrix{Int}) = energy(q,sparsevec([i for (i,(
 #energy(q,[grid[r,c] == d ? 1 : 0 for (r,c,d) in q.id])
 """
     usedVars(q::SudokuQUBO)
-returns all 3-tuples (row,column,digit) of q.x, but in order of initialization as a Vector
+returns all 3-tuples (row,column,digit) of q, but in order of initialization as a Vector
 meaning the binary vector can be directly computed from it
 """
 function usedVars(q::SudokuQUBO)
-	return id
+	return q.id
 end
