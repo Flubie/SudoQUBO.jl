@@ -42,5 +42,13 @@ using Test
     	@test 0.0 == energy(q,answer)
     	
     	@test 0.0 <= energy(q,wrong_answer)
+    	
+    	# randomized test
+    	solution_vector = [answer[r,c] == d ? 1 : 0 for (r,c,d) in q.id]
+    	for i in 1:10
+    		x = rand([0,1],length(q.id))
+    		@test 0.0 <= energy(q,x) # flipping any bits should not result in negative results
+    		@test 0.0 < energy(q,x) || x == solution_vector # if energy == 0, then solutions must be equal
+    	end
     end
 end

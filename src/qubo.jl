@@ -5,13 +5,16 @@ const answer = "5984612737315284962643975818796321454261597381538749626159438273
     SudokuQUBO
 an object that holds
 ...the puzzle it was inited with
-...the model it created based on that puzzle
+...the sparse matrix Q and offset based on that puzzle
 ...a dictionary of all vars created for that puzzle
+...a vector holding the order of the created vars (and just so happens to translate the vars into indeces for the matrix Q, what a coincidence)
 """
 struct SudokuQUBO
 	puzzle::Matrix{Int}
-	model::Model
-	x::Dict{Tuple{Int,Int,Int},VariableRef} # x[row,column,digit]
+	Q::SparseMatrixCSC{Float64,Int}
+	offset::Float64
+	x::Dict{Tuple{Int,Int,Int},Int} # x[row,column,digit] => index
+	id::Vector{Tuple{Int,Int,Int}} # id[index] => (row,column,digit)
 end
 
 function toGrid(s::AbstractString)
@@ -29,16 +32,15 @@ end
 block_index(r::Integer,c::Integer) = 3*div(r-1,3)+div(c-1,3)+1 # maps a (r,c)-pair to a number from 1 to 9
 block_tuple(b::Integer) = [(3*div(b-1,3)+i,3*rem(b-1,3)+j) for i in 1:3 for j in 1:3] # maps a number from 1 to 9 to a list of (r,c)-pairs
 """
-    initFrom(grid::AbstractMatrix{<:Integer})
-constructs the minimal amount of binary variables (at least in this uniary-representation) and constraints
-and returns a QUBO model
+    initFrom(grid::AbstractMatrix{<:Integer},penalty=1.0)
+constructs the minimal amount of binary variables (at least in this uniary-representation) and constraints using penalty as penalty
+and returns a SudokuQUBO object holding the puzzle, the QUBO matrix, the offset, the used vars as Dict{} and as Vector{}
 """
-function initFrom(grid::AbstractMatrix{<:Integer})
+function initFrom(grid::AbstractMatrix{<:Integer},penalty=1.0)
 	# - I do not check if the grid is valid
 	# size(grid) == (9,9)
 	# all(v -> 0 <= v <= 9, grid)
 	# - I do not check if the hints are valid
-	@info "on the first execution per session julia does a lot of compiling, this will take a bit..."
 	
 	# processing hints
 	used_row = falses(9,9)
@@ -46,7 +48,7 @@ function initFrom(grid::AbstractMatrix{<:Integer})
 	used_block = falses(9,9)
 	for r in 1:9, c in 1:9
 		if grid[r,c] != 0
-			# if used_row[r,d] || used_column[c,d] || used_block[b,d] -> two hints in the same row/column/block
+			# if used_row[r,d] || used_column[c,d] || used_block[b,d] -> two hints in the same row/column/block -> throw error
 			used_row[r,grid[r,c]] = used_column[c,grid[r,c]] = used_block[block_index(r,c),grid[r,c]] = true
 		end
 	end
@@ -54,19 +56,40 @@ function initFrom(grid::AbstractMatrix{<:Integer})
 	@info "hints processed"
 	
 	# creating all vars
-	model = Model(() -> ToQUBO.Optimizer()) # Model() # ExactSampler.Optimizer # PySA.Optimizer
-	x = Dict{Tuple{Int,Int,Int},VariableRef}()
+	x = Dict{Tuple{Int,Int,Int},Int}()
+	id = Tuple{Int,Int,Int}[]
 	for r in 1:9, c in 1:9
 		if grid[r,c] == 0
 			for d in 1:9
 				if !used_row[r,d] && !used_column[c,d] && !used_block[block_index(r,c),d]
-					x[(r,c,d)] = @variable(model,binary=true,base_name="x_$(r)_$(c)_$(d)")
-					#@info x[(r,c,d)]
+					push!(id,(r,c,d))
+					x[(r,c,d)] = length(id)
 				end
 			end
 		end
 	end
 	
+	# Q[i,j] = v <---> Q = sparse(I,J,V)
+	I = Int[]
+	J = Int[]
+	V = Float64[]
+	off = 0.0
+	# helper function
+	function addRule(rule)
+		for (i,a) in enumerate(rule)
+			# diagonal entries (aka linear entries)
+			push!(I,a)
+			push!(J,a)
+			push!(V,-penalty)
+			# non-diagonal entries (aka quadratic)
+			for b in rule[i+1:end]
+				push!(I,a)
+				push!(J,b)
+				push!(V,2*penalty)
+			end
+		end
+		off += penalty
+	end
 	@info "all vars created"
 	
 	## constraints
@@ -74,68 +97,54 @@ function initFrom(grid::AbstractMatrix{<:Integer})
 	for r in 1:9, c in 1:9
 		rule = [x[(r,c,d)] for d in 1:9 if haskey(x,(r,c,d))]
 		if !isempty(rule)
-			@constraint(model,sum(rule) == 1) # x[(r,c,d)] for d in 1:9 if x[(r,c,d)]
+			addRule(rule)
 		end
 	end
 	for d in 1:9, i in 1:9
 		# one digit per row
 		# TODO if used_row[i,d] -> skip ; if empty then there is something wrong
 		rule = [x[(i,c,d)] for c in 1:9 if haskey(x,(i,c,d))]
-		if !isempty(rule) # !used_row[i,d] &&
-			@constraint(model,sum(rule) == 1)
+		if !isempty(rule)
+			addRule(rule)
 		end
 		# one digit per column
 		# TODO if used_column[i,d] -> skip ; if empty then there is something wrong
 		rule = [x[(r,i,d)] for r in 1:9 if haskey(x,(r,i,d))]
 		if !isempty(rule)
-			@constraint(model,sum(rule) == 1)
+			addRule(rule)
 		end
 		# one digit per block
 		# TODO if used_block[i,d] -> skip ; if empty then there is something wrong
 		rule = [x[(r,c,d)] for (r,c) in block_tuple(i) if haskey(x,(r,c,d))]
 		if !isempty(rule)
-			@constraint(model,sum(rule) == 1)
+			addRule(rule)
 		end
 	end
 	
 	@info "all rules applied"
 	
-	@objective(model,Min,0)
-	
-	@info "starting optimization..."
-	optimize!(model)
-	
-	return SudokuQUBO(grid,model,x)
+	return SudokuQUBO(grid,sparse(I,J,V,length(id),length(id)),off,x,id)
 end
 """
     energy(model,x::Vector{Int})
-extracts the energy function from the model and calculates the energy using the binary vector x
+extracts the energy function from the matrix and calculates the energy using the binary vector x
 """
-function energy(model,x::Vector{Int})
-	# - I do not check x for correct size or if it's binary
-	m = QUBOTools.backend(model)
-	n, lin, quad, scale, off = ToQUBO.qubo(m,:dense) # TODO I do not know what scale is
-	return x'*lin + x'*quad*x + off
+function energy(q::SudokuQUBO,x::AbstractVector{Int})
+	return x'*q.Q*x + q.offset
 end
 """
     energy(q::SudokuQUBO,grid::AbstractMatrix{Int})
 instead of figuring out which value in the vector represents what
 you can simply give me a board and I will read from it and put everything needed into a vector
 """
-energy(q::SudokuQUBO,grid::AbstractMatrix{Int}) = energy(q.model,[grid[r,c] == d ? 1 : 0 for d in 1:9, c in 1:9, r in 1:9 if haskey(q.x,(r,c,d))])
-# editors note:
-# If you think, that this for-loop is way to complicated and could be reduced to something like "for ((r,c,d),_) in q.x"
-# You'd be absolutly right!
-# But: the for-loop must be EXACTLY EQUAL to the one where we created @variable
-# we need to iterate over each element in the same order as we provided the vars to the model
-# And if you think, that it would've been simpler to add a list for the order in which we added the vars
-# then you'd be right again!
-# ...but you would use more memory, would you not? (just use an extra list next time...)
+energy(q::SudokuQUBO,grid::AbstractMatrix{Int}) = energy(q,sparsevec([i for (i,(r,c,d)) in enumerate(q.id) if grid[r,c] == d],1,length(q.id)))
+# dense-array:
+#energy(q,[grid[r,c] == d ? 1 : 0 for (r,c,d) in q.id])
 """
     usedVars(q::SudokuQUBO)
-returns all 3-tuples (row,column,digit) of q.x, but in order of initialization as a Vector
+returns all 3-tuples (row,column,digit) of q, but in order of initialization as a Vector
 meaning the binary vector can be directly computed from it
 """
 function usedVars(q::SudokuQUBO)
-	return [(r,c,d) for d in 1:9, c in 1:9, r in 1:9 if haskey(q.x,(r,c,d))]
+	return q.id
 end
