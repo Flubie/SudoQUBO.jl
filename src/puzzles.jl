@@ -85,12 +85,26 @@ function boxIndeces(b::Integer)
 	return box_indices
 end
 """
-OPTIONAL
-maybe you do not want to work on matrix and rather want to work on strings?
-maybe this method is not needed, but maybe it's a nice-to-have?
+    isSolution(grid::AbstractMatrix{<:Integer})
+checks every sudoku rule and throws an error if something breaks
 """
 function isSolution(grid::AbstractMatrix{<:Integer})
-	return missing
+	# check format
+	size(grid) == (9,9) || throw(ArgumentError("grid is incorrectly formatted: (9,9) != $(size(grid))"))
+	# check content
+	all(v -> 1 <= v <= 9, grid) || throw(ArgumentError("grid contains numbers out of range for sudoku (isSolution() does not accept boards with 0 in them, it should be a solution)"))
+	# check hints
+	used_row = falses(9,9)
+	used_column = falses(9,9)
+	used_block = falses(9,9)
+	for r in 1:9, c in 1:9
+		if grid[r,c] != 0
+			(used_row[r,d] || used_column[c,d] || used_block[b,d]) && throw(ArgumentError("two hints in the same $(used_row[r,d] ? "row" : "")$(used_column[r,d] ? "column" : "")$(used_block[r,d] ? "block" : "")"))
+			used_row[r,grid[r,c]] = used_column[c,grid[r,c]] = used_block[block_index(r,c),grid[r,c]] = true
+		end
+	end
+	# if all true, then it should be valid
+	return true
 end
 """
 maybe not matrices, maybe you prefer strings
