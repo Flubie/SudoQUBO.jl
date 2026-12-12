@@ -7,7 +7,7 @@ may return an empty tuple if n is too high
 """
 function readLineFrom(filepath,n::Integer)
 	# I am just gonna implement this one, this is nothing
-	file = CSV.File(filepath;skipto=n+1,limit=1,types=String)
+	file = File(filepath;skipto=n+1,limit=1,types=String)
 	return length(file) == 1 ? (String(file[1].question), String(file[1].answer)) : () # return puzzle,answer
 end
 """
@@ -18,7 +18,7 @@ n lets you skip some lines (still 1-based, header does not count)
 may return an empty list if n is too high
 """
 function readAllFrom(filepath,maxlines::Integer,n=1) #start at n, go to limit
-	file = CSV.File(filepath;skipto=n+1,limit=maxlines,types=String)
+	file = File(filepath;skipto=n+1,limit=maxlines,types=String)
 	return [(n,q,a,r) for (n,q,a,r) in file]
 end
 """

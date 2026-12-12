@@ -1,12 +1,12 @@
 module SudoQUBO
 
 using Revise # I am just testing things
-using CSV: CSV
-using JuMP # TODO limit what you use from this package
-using QUBO
-using ToQUBO
-using QUBOTools
-using SparseArrays # TODO limit what you use from this package
+using CSV: File
+#using JuMP # TODO limit what you use from this package
+#using QUBO
+#using ToQUBO
+#using QUBOTools
+using SparseArrays: SparseMatrixCSC, sparse, sparsevec # TODO limit what you use from this package
 
 include("puzzles.jl") # IO, conversion and utility methods for working on sudoku-grids
 include("qubo.jl")
