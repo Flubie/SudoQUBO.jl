@@ -28,7 +28,7 @@ all '.' become the number 0
 """
 function convertToGrid(line::AbstractString)
 	matrix = parse.(Int, collect(replace(line, "." => "0")))
-	grid = reshape(matrix, 9, 9)
+	grid = reshape(matrix, 9, 9)'
 	return grid
 end
 """
@@ -36,7 +36,7 @@ end
 takes the same 9x9-matrix and generates the 81-symbol string from it again
 """
 function convertToString(grid::AbstractMatrix{<:Integer})
-	return join(vec(replace.(string.(grid), '0' => '.')))
+	return join(vec(replace.(string.(grid'), '0' => '.')))
 end
 """
 maybe the method needs an IO object to be passed with it, to be more flexable
