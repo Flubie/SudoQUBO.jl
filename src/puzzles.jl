@@ -1,5 +1,6 @@
 
 """
+    readLineFrom(filepath,n::Integer)
 reads the n-th line (1-based, but I add +1 because I do not count the header as a line)
 and returns the puzzle,answer entry
 """
@@ -9,44 +10,35 @@ function readLineFrom(filepath,n::Integer)
 	return String(file[1].question), String(file[1].answer) # return puzzle,answer
 end
 """
-return maybe an array of this format [question,answer,rating]
-maybe add a variable limiting the amount of lines read
+    readAllFrom(filepath,limit::Integer,n=1)
+returns a vector of this format [(question,answer,rating)]
+limit limits the amount of lines read
+n lets you skip some lines (still 1-based, header does not count)
 """
-function readAllFrom(filepath,n::Integer,limit::Integer) #start at n, go to limit
-	file = CSV.read(filepath)
-	l = lenght(file)
-	result = []
-	for x in n+1:limit #start at n+1 because do not count header
-		if x+limit<=l
-			result.add[x.question, x.answer, x.rating]
-		end
-	end
-	#return [[x.question, x.answer, x.rating] for x in file]
-	return result
+function readAllFrom(filepath,limit::Integer,n=1) #start at n, go to limit
+	file = CSV.File(filepath;limit=1,types=String)
+	return [(q,a,r) for (q,a,r) in file]
 end
 """
-OPTIONAL
+    convertToGrid(line::AbstractString)
 returns a 9x9-matrix representing the given 81-symbol string
-all '.' could be the number 0
+all '.' become the number 0
 """
 function convertToGrid(line::AbstractString)
 	matrix = parse.(Int, collect(replace(line, "." => "0")))
-	grid = reshape(matrix, 9, 9)'
+	grid = reshape(matrix, 9, 9)
 	return grid
 end
 """
-OPTIONAL
+    convertToString(grid::AbstractMatrix{<:Integer})
 takes the same 9x9-matrix and generates the 81-symbol string from it again
-maybe these methods are not needed if stay with one type, but maybe they are nice-to-have?
 """
 function convertToString(grid::AbstractMatrix{<:Integer})
 	line = ""
-	for row in eachrow(grid)
-		line += row
+	for i in grid
+		line = line * (i == 0 ? '.' : string(i))
 	end
-	l = split(replace(line, ";" => ""))
-	symbol_string = replace(l, "0" => ".")
-	return symbol_string
+	return line
 end
 """
 maybe the method needs an IO object to be passed with it, to be more flexable
