@@ -51,4 +51,24 @@ using Test
     		@test 0.0 < energy(q,x) || x == solution_vector # if energy == 0, then solutions must be equal
     	end
     end
+    @testset "one full run-down" begin
+	# 422787 lines in sudoku_test.csv
+	for (name,question,solution,rating) in readAllFrom(joinpath(@__DIR__,"sudoku_test.csv"),10,rand(1:422777))
+		puzzle = convertToGrid(question)
+		answer = convertToGrid(solution)
+		
+		q = initFrom(puzzle)
+		
+		# test if answer actually gives energy zero
+		@test 0.0 == energy(q,answer)
+		
+		# randomized test
+	    	solution_vector = [answer[r,c] == d ? 1 : 0 for (r,c,d) in q.id]
+	    	for i in 1:10
+	    		x = rand([0,1],length(q.id))
+	    		@test 0.0 <= energy(q,x) # flipping any bits should not result in negative results
+	    		@test 0.0 < energy(q,x) || x == solution_vector # if energy == 0, then solutions must be equal
+	    	end
+	end
+end
 end
