@@ -1,4 +1,3 @@
-
 """
     readLineFrom(filepath,n::Integer)
 reads the n-th line (1-based, but I add +1 because I do not count the header as a line)
