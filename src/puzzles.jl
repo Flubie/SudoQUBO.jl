@@ -3,21 +3,23 @@
     readLineFrom(filepath,n::Integer)
 reads the n-th line (1-based, but I add +1 because I do not count the header as a line)
 and returns the puzzle,answer entry
+may return an empty tuple if n is too high
 """
 function readLineFrom(filepath,n::Integer)
 	# I am just gonna implement this one, this is nothing
 	file = CSV.File(filepath;skipto=n+1,limit=1,types=String)
-	return String(file[1].question), String(file[1].answer) # return puzzle,answer
+	return length(file) == 1 ? (String(file[1].question), String(file[1].answer)) : () # return puzzle,answer
 end
 """
-    readAllFrom(filepath,limit::Integer,n=1)
-returns a vector of this format [(question,answer,rating)]
-limit limits the amount of lines read
+    readAllFrom(filepath,maxlines::Integer,n=1)
+returns a vector of this format [(name,question,answer,rating)]
+maxlines limits the amount of lines read
 n lets you skip some lines (still 1-based, header does not count)
+may return an empty list if n is too high
 """
-function readAllFrom(filepath,limit::Integer,n=1) #start at n, go to limit
-	file = CSV.File(filepath;limit=1,types=String)
-	return [(q,a,r) for (q,a,r) in file]
+function readAllFrom(filepath,maxlines::Integer,n=1) #start at n, go to limit
+	file = CSV.File(filepath;skipto=n+1,limit=maxlines,types=String)
+	return [(n,q,a,r) for (n,q,a,r) in file]
 end
 """
     convertToGrid(line::AbstractString)
@@ -34,11 +36,7 @@ end
 takes the same 9x9-matrix and generates the 81-symbol string from it again
 """
 function convertToString(grid::AbstractMatrix{<:Integer})
-	line = ""
-	for i in grid
-		line = line * (i == 0 ? '.' : string(i))
-	end
-	return line
+	return join(vec(replace.(string.(grid), '0' => '.')))
 end
 """
 maybe the method needs an IO object to be passed with it, to be more flexable
