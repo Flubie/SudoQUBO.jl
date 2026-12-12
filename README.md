@@ -17,14 +17,14 @@
      maybe you want the grid as a String and not a matrix?\
      change it as you like
 - (2.) ``isSolution(grid::AbstractMatrix{<:Integer})`` returns true or false, depending if it is a valid solution\
-     maybe you do not want to work on matrix and rather want to work on strings?\
-     maybe this method is not needed, but maybe it's a nice-to-have?
+     Flubie: done
 - Flubie: the basic run down:\
   ```
   > julia --project
   julia> using SudoQUBO
-  julia> q = initFrom(<input-puzzle-in-matrix-form>)
-  julia> energy(q,<input-answer-in-matrix-form>)
+  julia> puzzle, answer = loadLineFrom("./sudoku_test.csv",1)
+  julia> q = initFrom(convertToGrid(puzzle))
+  julia> energy(q,convertToGrid(answer))
   ```
 - add testcases in test/runtests.jl
 - (3.) load from "test.csv" some grids and print their 'puzzle' and their 'answer' with the ``printPretty()`` method\
