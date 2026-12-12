@@ -1,7 +1,5 @@
 # SudoQUBO
 ## THE MESS I MADE
-- I wrote in the template user="Flubie" and authors="Flubie sstefff iviannaa"
-  this can be edited at any point (it's just a template after all)
 - I already added ~some~ more dependencies:
   Revise,CSV,JuMP,QUBO,ToQUBO,QUBOTools,SparseArrays
   and for the test environment
