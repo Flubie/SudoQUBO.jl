@@ -5,7 +5,7 @@ DocMeta.setdocmeta!(SudoQUBO, :DocTestSetup, :(using SudoQUBO); recursive=true)
 
 makedocs(;
     modules=[SudoQUBO],
-    authors="Flubie sstefff iviannaa",
+    authors="Flubie sstefff iviannaa Hoang-DucAnh",
     sitename="SudoQUBO.jl",
     format=Documenter.HTML(;
         canonical="https://Flubie.github.io/SudoQUBO.jl",
