@@ -1,7 +1,7 @@
 """
     readLineFrom(filepath,n::Integer)
-reads the n-th line (1-based, but I add +1 because I do not count the header as a line)
-and returns the puzzle,answer entry
+reads the n-th line 
+and returns the puzzle,answer entry (1-based, but +1 is added to n because the header is not counted as a line)
 may return an empty tuple if n is too high
 """
 function readLineFrom(filepath,n::Integer)
@@ -38,16 +38,28 @@ function convertToString(grid::AbstractMatrix{<:Integer})
 	return join(vec(replace.(string.(grid'), '0' => '.')))
 end
 """
-maybe the method needs an IO object to be passed with it, to be more flexable
-maybe define io=stdout as a default value
-maybe you want the grid as a String and not a matrix?
-change it as you like
+	printPretty(grid::AbstractMatrix{<:Integer})
+takes the 9x9-matrix and prints it as a sudoku grid
 """
 function printPretty(grid::AbstractMatrix{<:Integer})
+	"""
+x x x | x x x | x x x
+x x x | x x x | x x x
+x x x | x x x | x x x
+------|-------|------
+x x x | x x x | x x x
+x x x | x x x | x x x
+x x x | x x x | x x x
+------|-------|------
+x x x | x x x | x x x
+x x x | x x x | x x x
+x x x | x x x | x x x
+	"""
 	return missing
 end
 """
-it may be useful to say 'give me a list of all indeces from box 1' instead of having to rely on cheeky math every time
+	boxIndeces(b::Integer)
+returns a list of all indeces from a box of the grid (1-9)
 """
 function boxIndeces(b::Integer)
 	box_indices = []
@@ -96,8 +108,8 @@ function isSolution(grid::AbstractMatrix{<:Integer})
 	return true
 end
 """
-maybe not matrices, maybe you prefer strings
-maybe this is so simple, it is not worth being its own method?
+	isSameSolution(puzzle::AbstractMatrix{<:Integer},answer::AbstractMatrix{<:Integer})
+checks whether a given result matches the answer
 """
 function isSameSolution(puzzle::AbstractMatrix{<:Integer},answer::AbstractMatrix{<:Integer})
 	return puzzle == answer
