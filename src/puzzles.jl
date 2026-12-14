@@ -38,13 +38,24 @@ function convertToString(grid::AbstractMatrix{<:Integer})
 	return join(vec(replace.(string.(grid'), '0' => '.')))
 end
 """
-maybe the method needs an IO object to be passed with it, to be more flexable
-maybe define io=stdout as a default value
-maybe you want the grid as a String and not a matrix?
-change it as you like
+    printPretty(grid::AbstractMatrix{<:Integer})
+constructs a formatted string of the sudoku grid for the console in a human readable way
 """
 function printPretty(grid::AbstractMatrix{<:Integer})
-	return missing
+	s = ""
+	for r in 1:9, c in 1:9
+		if r == 1 && c == 1
+			# then we do nothing
+		elseif rem(9*(r-1)+c-1,27) == 0 # this right here is the proof why indeces should not be 1-based
+			s = s * '\n' * ("-"^(7) * "|" * "-"^(7) * "|" * "-"^(7)) * '\n'
+		elseif rem(9*(r-1)+c-1,9) == 0
+			s = s * "\n"
+		elseif rem(9*(r-1)+c-1,3) == 0
+			s = s * " |"
+		end
+		s = s * (grid[r,c] == 0 ? " ." : " " * string(grid[r,c]))
+	end
+	return s
 end
 """
 it may be useful to say 'give me a list of all indeces from box 1' instead of having to rely on cheeky math every time
