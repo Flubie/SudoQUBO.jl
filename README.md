@@ -20,9 +20,9 @@ cd SudoQUBO.jl
 
 ### Build the documentation locally
 
-You need Julia available in PowerShell. Run the following from the repository root, the folder that contains `Project.toml` and `docs`.
+You need Julia available in terminal. Run the following from the repository root, the folder that contains `Project.toml` and `docs`.
 
-1. Start Julia from PowerShell.
+1. Start Julia from terminal.
 
    ```powershell
    julia --project
@@ -44,18 +44,8 @@ You need Julia available in PowerShell. Run the following from the repository ro
    include("docs/make.jl")
    ```
 
-After the build finishes, open the generated HTML in your browser. Run this in PowerShell from the repository root. (You can also Exit `julia>` with `exit()`)
+4. After the build finishes, open the generated HTML in your browser. Run this in `julia>`.
 
-   **Windows (PowerShell)**
-
-   ```powershell
-   py -3 -m http.server 8000 --bind 127.0.0.1 --directory docs/build
-   ```
-
-
-For MacOS start Julia and run the following:
-
-   **macOS (Terminal)**
 
    ```julia
    import Pkg
