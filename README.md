@@ -52,10 +52,17 @@ You need Julia available in PowerShell. Run the following from the repository ro
    py -3 -m http.server 8000 --bind 127.0.0.1 --directory docs/build
    ```
 
+
+For MacOS start Julia and run the following:
+
    **macOS (Terminal)**
 
-   ```sh
-   python3 -m http.server 8000 --bind 127.0.0.1 --directory docs/build
+   ```julia
+   import Pkg
+   Pkg.activate(; temp=true)
+   Pkg.add("LiveServer")
+   using LiveServer
+   serve(dir="docs/build", host="127.0.0.1", port=8000)
    ```
 
    Keep the terminal open, then visit [the local documentation](http://127.0.0.1:8000/) and select **Getting Started**. Press **Ctrl+C** in the terminal to stop the server.
