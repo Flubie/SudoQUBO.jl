@@ -1,29 +1,8 @@
 # Getting Started
 
-SudoQUBO.jl turns a 9×9 Sudoku puzzle into a quadratic unconstrained binary optimization (QUBO) model. It uses the given clues to discard impossible cell–digit combinations and stores the Sudoku rules as penalties in a sparse matrix. You can inspect the resulting model and evaluate the penalty, called the *energy*, of a candidate solution.
+In this walkthrough, you'll load a Sudoku puzzle, inspect the QUBO model created from its clues, and see how the energy changes when you remove a digit from a valid solution. The example uses the puzzle and reference solution from `src/qubo.jl`.
 
-This walkthrough uses the example puzzle and reference solution from `src/qubo.jl`. Everything you need for the example is included below.
-
-## 1. Set up the project
-
-You need Git, Julia 1.11 or later, and access to the repository. Open a terminal in the folder where you want to keep the project and run:
-
-```sh
-git clone https://github.com/Flubie/SudoQUBO.jl.git
-cd SudoQUBO.jl
-julia --project=.
-```
-
-If you already have the project files, run `julia --project=.` from the folder containing `Project.toml`. At the `julia>` prompt, install the dependencies:
-
-```julia
-using Pkg
-Pkg.instantiate()
-```
-
-Wait for the prompt to return, then run each Julia block below in the same session.
-
-## 2. Load an example puzzle
+## 1. Load an example puzzle
 
 The example represents the puzzle as an 81-character string in row order. A dot marks an empty cell. `convertToGrid` turns the string into a 9×9 grid and represents empty cells as `0`.
 
@@ -38,7 +17,7 @@ answer_grid = convertToGrid(answer_text)
 puzzle_grid
 ```
 
-## 3. Build and inspect the QUBO
+## 2. Build and inspect the QUBO
 
 `initFrom` takes the puzzle grid and returns a `SudokuQUBO`. Its sparse matrix `q.Q` and constant offset `q.offset` define the energy. `usedVars(q)` lists the remaining `(row, column, digit)` choices in matrix order.
 
@@ -49,7 +28,7 @@ size(q.Q), length(usedVars(q))
 
 For this puzzle, the clues reduce the model to **199 binary variables**, so `q.Q` is a `199 × 199` matrix.
 
-## 4. Evaluate a candidate solution
+## 3. Evaluate a candidate solution
 
 Pass the reference grid to `energy`. You should see `0.0` because the reference solution satisfies the encoded Sudoku rules.
 
@@ -65,9 +44,9 @@ incomplete_grid[1, 1] = 0
 energy(q, incomplete_grid)
 ```
 
-## Optional: Load a puzzle from CSV
+## Load a puzzle from CSV
 
-The package can also read a puzzle and its reference solution from the [Sudoku-Extreme test split](https://huggingface.co/datasets/sapientinc/sudoku-extreme/blob/main/test.csv). If your checkout does not already contain `test/sudoku_test.csv`, download `test.csv` and save it under that path. From the project root, run the following in the same Julia session. The argument `1` selects the first data row after the header.
+The package can also read a puzzle and its reference solution from the [Sudoku-Extreme test split](https://huggingface.co/datasets/sapientinc/sudoku-extreme/blob/main/test.csv). With `SudoQUBO` loaded, run the following from the repository root. The argument `1` selects the first data row after the header.
 
 ```julia
 csv_path = joinpath("test", "sudoku_test.csv")
