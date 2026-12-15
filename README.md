@@ -44,7 +44,7 @@ You need Julia available in PowerShell. Run the following from the repository ro
    include("docs/make.jl")
    ```
 
-4. After the build finishes, open the generated HTML in your browser. Run this in PowerShell from the repository root. (You can also Exit `julia>` with `exit()`)
+After the build finishes, open the generated HTML in your browser. Run this in PowerShell from the repository root. (You can also Exit `julia>` with `exit()`)
 
    **Windows (PowerShell)**
 
