@@ -67,7 +67,6 @@ For MacOS start Julia and run the following:
 
    Keep the terminal open, then visit [the local documentation](http://127.0.0.1:8000/) and select **Getting Started**. Press **Ctrl+C** in the terminal to stop the server.
 
-   Select **Getting Started** in the documentation navigation.
 
 
 
