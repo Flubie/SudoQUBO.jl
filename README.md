@@ -20,10 +20,10 @@ You need Julia available in PowerShell. Run the following from the repository ro
 2. Press `]` at the `julia>` prompt to enter package mode. Run each line below at the `pkg>` prompt.
 
    ```text
-activate docs
-dev .
-add Documenter Revise
-instantiate
+   activate docs
+   dev .
+   add Documenter Revise
+   instantiate
    ```
 
 
