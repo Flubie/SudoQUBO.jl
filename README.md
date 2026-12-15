@@ -49,14 +49,16 @@ You need Julia available in PowerShell. Run the following from the repository ro
    **Windows (PowerShell)**
 
    ```powershell
-   Invoke-Item .\docs\build\index.html
+   py -3 -m http.server 8000 --bind 127.0.0.1 --directory docs/build
    ```
 
    **macOS (Terminal)**
 
    ```sh
-   open ./docs/build/index.html
+   python3 -m http.server 8000 --bind 127.0.0.1 --directory docs/build
    ```
+
+   Keep the terminal open, then visit [the local documentation](http://127.0.0.1:8000/) and select **Getting Started**. Press **Ctrl+C** in the terminal to stop the server.
 
    Select **Getting Started** in the documentation navigation.
 
