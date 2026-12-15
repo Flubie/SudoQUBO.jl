@@ -5,7 +5,18 @@ SudoQUBO.jl models Sudoku as a quadratic unconstrained binary optimization (QUBO
 
 ## Getting Started
 
-To build the guide, follow the steps below.
+To build the guide, follow the steps below. 
+
+### Installation
+
+You will need Git, Julia 1.11 or later, and access to the GitHub repository.
+
+Clone the repository:
+
+```sh
+git clone https://github.com/Flubie/SudoQUBO.jl.git
+cd SudoQUBO.jl
+```
 
 ### Build the documentation locally
 
