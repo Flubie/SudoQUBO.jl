@@ -46,8 +46,16 @@ You need Julia available in PowerShell. Run the following from the repository ro
 
 4. After the build finishes, open the generated HTML in your browser. Run this in PowerShell from the repository root. (You can also Exit `julia>` with `exit()`)
 
+   **Windows (PowerShell)**
+
    ```powershell
    Invoke-Item .\docs\build\index.html
+   ```
+
+   **macOS (Terminal)**
+
+   ```sh
+   open ./docs/build/index.html
    ```
 
    Select **Getting Started** in the documentation navigation.
