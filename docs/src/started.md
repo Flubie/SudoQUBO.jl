@@ -54,3 +54,30 @@ question, solution = readLineFrom(csv_path, 1)
 csv_model = initFrom(convertToGrid(question));
 energy(csv_model, convertToGrid(solution))
 ```
+
+
+## Run the tests
+
+1. Open PowerShell in the repository root, the folder that contains `Project.toml`. Check that the test dataset is in place.
+
+   ```powershell
+   Test-Path .\test\sudoku_test.csv
+   ```
+
+   If this returns `False`, download the full `test.csv` from the Sudoku-Extreme test split linked above and save it as `test/sudoku_test.csv`. The test suite samples rows across the dataset.
+
+2. Start Julia from the repository root with the package project active.
+
+   ```powershell
+   julia --project=.
+   ```
+
+3. Run these commands at the `julia>` prompt.
+
+   ```julia
+   using Pkg
+   Pkg.instantiate()
+   Pkg.test()
+   ```
+
+   `Pkg.test()` runs `test/runtests.jl` and prints a summary. A successful run ends with `Testing SudoQUBO tests passed`.
