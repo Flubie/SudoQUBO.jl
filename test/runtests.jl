@@ -114,4 +114,85 @@ using Test
 		#@test isSolution(line3_grid)
 
     end
+
+	@testset "rules" begin
+		rule_ =  #braks every rule
+		[ 2  5  1  8  7  4  6  9  3 ;
+        6  4  3  9  2  5  1  8  7 ;
+        9  7  8  3  0  6  2  4  5 ; #one cell empty
+        8  6  7  1  4  9  5  3  2 ;
+        5  1  4  6  3  2  9  7  8 ;
+        3  9  2  7  5  8  4  1  6 ;
+        4  3  6  5  9  7  8  2  1 ;
+        7  8  9  2  6  1  3  5  4 ;
+    	1  2  5  4  8  3  7  6  9 ]
+
+		rule_2_3_4 = #breaks rule 2, 3 and 4
+		[ 2  5  1  8  7  4  6  9  3 ;
+        6  4  3  9  2  5  1  8  7 ; #two 1 in a row, column and a 3x3 box
+        9  7  8  3  1  6  2  4  5 ; 
+        8  6  7  1  4  9  5  3  2 ;
+        5  1  4  6  3  2  9  7  8 ;
+        3  9  2  7  5  8  4  1  6 ;
+        4  3  6  5  9  7  8  2  1 ;
+        7  8  9  2  6  1  3  5  4 ;
+    	1  2  5  4  3  3  7  6  9 ]
+
+		"""
+		rule_2_3_4 = #breaks rule 2, 3 and 4
+		[ 2  5  1  8  7  4  6  9  3 ;
+        6  4  3  1  1  5  1  8  7 ; #two 1 in a row, column and a 3x3 box
+        9  7  8  3  1  6  2  4  5 ; 
+        8  6  7  1  4  9  5  3  2 ;
+        5  1  4  6  3  2  9  7  8 ;
+        3  9  2  7  5  8  4  1  6 ;
+        4  3  6  5  9  7  8  2  1 ;
+        7  8  9  2  6  1  3  5  4 ;
+    	1  2  5  4  3  3  7  6  9 ]
+		"""
+
+		puzzle = 
+    	[ 2  0  0  0  7  0  0  0  0 ;
+        0  4  3  9  2  0  0  8  0 ;
+        9  0  8  3  0  0  0  0  5 ;
+        0  6  0  1  0  9  0  0  0 ;
+        5  0  0  0  0  2  0  7  8 ;
+        3  9  0  0  0  8  4  0  6 ;
+        0  0  6  5  0  0  0  0  1 ;
+        7  0  0  0  6  0  3  0  4 ;
+    	0  2  5  4  0  0  7  0  9 ]
+
+		korrekt = 
+		[ 2  5  1  8  7  4  6  9  3 ;
+        6  4  3  9  2  5  1  8  7 ;
+        9  7  8  3  1  6  2  4  5 ; 
+        8  6  7  1  4  9  5  3  2 ;
+        5  1  4  6  3  2  9  7  8 ;
+        3  9  2  7  5  8  4  1  6 ;
+        4  3  6  5  9  7  8  2  1 ;
+        7  8  9  2  6  1  3  5  4 ;
+    	1  2  5  4  8  3  7  6  9 ]
+
+
+		a = initFrom(puzzle)
+		@test 4.0 == energy(a, rule_) #each rule was broken exactly once
+		@test 6.0 == energy(a, rule_2_3_4) #rule 2, 3 and 4 were broken twice because one number appeared twice, which resulted in the following being broken: each digit appears exactly once
+		
+		question_5, answer_5 = readLineFrom(joinpath(@__DIR__,"sudoku_test.csv"), 5)
+		question5_grid = convertToGrid(question_5)
+		answer5_grid = convertToGrid(answer_5)
+		q_5 = initFrom(question5_grid)
+		@test 0.0 == energy(q_5, answer5_grid)
+		wrong = deepcopy(answer5_grid)
+		#if wrong[1,1] != 1
+		if wrong[4,1] != 1
+			#wrong[1,1] = 1
+			wrong[4,1] = 1
+		else
+			#wrong[1,2] = 1
+			wrong[4,2] = 1
+		end
+		#print(wrong)
+		@test 0.0 < energy(q_5, wrong)
+	end
 end
