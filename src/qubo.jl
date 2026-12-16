@@ -49,6 +49,11 @@ function initFrom(grid::AbstractMatrix{<:Integer},penalty=1.0)
 	for r in 1:9, c in 1:9
 		if grid[r,c] != 0
 			# if used_row[r,d] || used_column[c,d] || used_block[b,d] -> two hints in the same row/column/block -> throw error
+			if used_row[r,grid[r,c]] || used_column[c,grid[r,c]] || used_block[block_index(r,c),grid[r,c]]
+				used_row[r,grid[r,c]] && throw(ArgumentError("two hints in the same row[$r,$(grid[r,c])]"))
+				used_column[c,grid[r,c]] && throw(ArgumentError("two hints in the same column[$c,$(grid[r,c])]"))
+				throw(ArgumentError("two hints in the same block[$(block_index(r,c)),$(grid[r,c])]"))
+			end
 			used_row[r,grid[r,c]] = used_column[c,grid[r,c]] = used_block[block_index(r,c),grid[r,c]] = true
 		end
 	end
