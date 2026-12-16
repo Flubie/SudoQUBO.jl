@@ -95,29 +95,29 @@ function initFrom(grid::AbstractMatrix{<:Integer},penalty=1.0)
 	## constraints
 	# one digit per cell
 	for r in 1:9, c in 1:9
+		grid[r,c] != 0 && continue
 		rule = [x[(r,c,d)] for d in 1:9 if haskey(x,(r,c,d))]
-		if !isempty(rule)
-			addRule(rule)
-		end
+		addRule(rule)
+		isempty(rule) && @warn "impossible cell[$r,$c] detected: energy can never reach 0"
 	end
 	for d in 1:9, i in 1:9
 		# one digit per row
-		# TODO if used_row[i,d] -> skip ; if empty then there is something wrong
-		rule = [x[(i,c,d)] for c in 1:9 if haskey(x,(i,c,d))]
-		if !isempty(rule)
+		if !used_row[i,d]
+			rule = [x[(i,c,d)] for c in 1:9 if haskey(x,(i,c,d))]
 			addRule(rule)
+			isempty(rule) && @warn "impossible row[$i,$d] detected: energy can never reach 0"
 		end
 		# one digit per column
-		# TODO if used_column[i,d] -> skip ; if empty then there is something wrong
-		rule = [x[(r,i,d)] for r in 1:9 if haskey(x,(r,i,d))]
-		if !isempty(rule)
+		if !used_column[i,d]
+			rule = [x[(r,i,d)] for r in 1:9 if haskey(x,(r,i,d))]
 			addRule(rule)
+			isempty(rule) && @warn "impossible column[$i,$d] detected: energy can never reach 0"
 		end
 		# one digit per block
-		# TODO if used_block[i,d] -> skip ; if empty then there is something wrong
-		rule = [x[(r,c,d)] for (r,c) in block_tuple(i) if haskey(x,(r,c,d))]
-		if !isempty(rule)
+		if !used_block[i,d]
+			rule = [x[(r,c,d)] for (r,c) in block_tuple(i) if haskey(x,(r,c,d))]
 			addRule(rule)
+			isempty(rule) && @warn "impossible block[$i,$d] detected: energy can never reach 0"
 		end
 	end
 	
