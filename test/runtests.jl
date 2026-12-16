@@ -110,8 +110,8 @@ using Test
 		@test box3_digits == temp
 		#test isSameSolution
 		@test isSameSolution(question3_grid,answer3_grid) == false
-		#@test isSolution(answer)
-		#@test isSolution(line3_grid)
+		@test isSolution(answer)
+		@test isSolution(answer3_grid)
 
     end
 
@@ -137,19 +137,6 @@ using Test
         4  3  6  5  9  7  8  2  1 ;
         7  8  9  2  6  1  3  5  4 ;
     	1  2  5  4  3  3  7  6  9 ]
-
-		"""
-		rule_2_3_4 = #breaks rule 2, 3 and 4
-		[ 2  5  1  8  7  4  6  9  3 ;
-        6  4  3  1  1  5  1  8  7 ; #two 1 in a row, column and a 3x3 box
-        9  7  8  3  1  6  2  4  5 ; 
-        8  6  7  1  4  9  5  3  2 ;
-        5  1  4  6  3  2  9  7  8 ;
-        3  9  2  7  5  8  4  1  6 ;
-        4  3  6  5  9  7  8  2  1 ;
-        7  8  9  2  6  1  3  5  4 ;
-    	1  2  5  4  3  3  7  6  9 ]
-		"""
 
 		puzzle = 
     	[ 2  0  0  0  7  0  0  0  0 ;
@@ -184,15 +171,11 @@ using Test
 		q_5 = initFrom(question5_grid)
 		@test 0.0 == energy(q_5, answer5_grid)
 		wrong = deepcopy(answer5_grid)
-		#if wrong[1,1] != 1
 		if wrong[4,1] != 1
-			#wrong[1,1] = 1
 			wrong[4,1] = 1
 		else
-			#wrong[1,2] = 1
 			wrong[4,2] = 1
 		end
-		#print(wrong)
 		@test 0.0 < energy(q_5, wrong)
 	end
 end
