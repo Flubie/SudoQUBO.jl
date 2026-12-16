@@ -100,8 +100,10 @@ function isSolution(grid::AbstractMatrix{<:Integer})
 	used_block = falses(9,9)
 	for r in 1:9, c in 1:9
 		if grid[r,c] != 0
-			(used_row[r,d] || used_column[c,d] || used_block[b,d]) && throw(ArgumentError("two hints in the same $(used_row[r,d] ? "row" : "")$(used_column[r,d] ? "column" : "")$(used_block[r,d] ? "block" : "")"))
-			used_row[r,grid[r,c]] = used_column[c,grid[r,c]] = used_block[block_index(r,c),grid[r,c]] = true
+			for d in 1:9
+				(used_row[r,d] || used_column[c,d] || used_block[b,d]) && throw(ArgumentError("two hints in the same $(used_row[r,d] ? "row" : "")$(used_column[r,d] ? "column" : "")$(used_block[r,d] ? "block" : "")"))
+				used_row[r,grid[r,c]] = used_column[c,grid[r,c]] = used_block[block_index(r,c),grid[r,c]] = true
+			end
 		end
 	end
 	# if all true, then it should be valid
