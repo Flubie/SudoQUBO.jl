@@ -35,13 +35,13 @@ block_tuple(b::Integer) = [(3*div(b-1,3)+i,3*rem(b-1,3)+j) for i in 1:3 for j in
     initFrom(grid::AbstractMatrix{<:Integer},penalty=1.0)
 constructs the minimal amount of binary variables (at least in this uniary-representation) and constraints using penalty as penalty
 and returns a SudokuQUBO object holding the puzzle, the QUBO matrix, the offset, the used vars as Dict{} and as Vector{}
+throws an error if format mismatchs, illegal numbers were used, two hints collide and warns you if rules directly make solving the sudoku impossible
 """
 function initFrom(grid::AbstractMatrix{<:Integer},penalty=1.0)
-	# - I do not check if the grid is valid
-	# size(grid) == (9,9)
-	# all(v -> 0 <= v <= 9, grid)
-	# - I do not check if the hints are valid
-	
+	# check format
+	size(grid) == (9,9) || throw(ArgumentError("grid is incorrectly formatted: (9,9) != $(size(grid))"))
+	# check content
+	all(v -> 0 <= v <= 9, grid) || throw(ArgumentError("grid contains numbers out of range for sudoku"))
 	# processing hints
 	used_row = falses(9,9)
 	used_column = falses(9,9)
@@ -130,6 +130,7 @@ function initFrom(grid::AbstractMatrix{<:Integer},penalty=1.0)
 	
 	return SudokuQUBO(grid,sparse(I,J,V,length(id),length(id)),off,x,id)
 end
+initFrom(s::AbstractString) = initFrom(convertToGrid(s))
 """
     energy(model,x::Vector{Int})
 extracts the energy function from the matrix and calculates the energy using the binary vector x
@@ -139,8 +140,14 @@ energy(q::SudokuQUBO,x::AbstractVector{Int}) = x'*q.Q*x + q.offset
     energy(q::SudokuQUBO,grid::AbstractMatrix{Int})
 instead of figuring out which value in the vector represents what
 you can simply give me a board and I will read from it and put everything needed into a vector
+throws an error if the supplied grid contradicts q.puzzle
 """
-energy(q::SudokuQUBO,grid::AbstractMatrix{Int}) = energy(q,sparsevec([i for (i,(r,c,d)) in enumerate(q.id) if grid[r,c] == d],1,length(q.id)))
+function energy(q::SudokuQUBO,grid::AbstractMatrix{Int})
+	# - check that user didn't swap the sudoku-grid while we weren't looking
+	all([q.puzzle[r,c] == grid[r,c] for r in 1:9, c in 1:9 if q.puzzle[r,c] != 0]) || throw(ArgumentError("grid contradicts q.puzzle"))
+	return energy(q,sparsevec([i for (i,(r,c,d)) in enumerate(q.id) if grid[r,c] == d],1,length(q.id)))
+end
+energy(q::SudokuQUBO,s::AbstractString) = energy(q,convertToGrid(s))
 # dense-array:
 #energy(q,[grid[r,c] == d ? 1 : 0 for (r,c,d) in q.id])
 """

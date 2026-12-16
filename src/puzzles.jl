@@ -99,7 +99,12 @@ function isSolution(grid::AbstractMatrix{<:Integer})
 	used_column = falses(9,9)
 	used_block = falses(9,9)
 	for r in 1:9, c in 1:9
-		(used_row[r,grid[r,c]] || used_column[c,grid[r,c]] || used_block[block_index(r,c),grid[r,c]]) && throw(ArgumentError("two hints in the same $(used_row[r,grid[r,c]] ? "row[$r,$(grid[r,c])] " : "")$(used_column[c,grid[r,c]] ? "column[$c,$(grid[r,c])] " : "")$(used_block[block_index(r,c),grid[r,c]] ? "block[$(block_index(r,c)),$(grid[r,c])] " : "")"))
+		# if used_row[r,d] || used_column[c,d] || used_block[b,d] -> two hints in the same row/column/block -> throw error
+		if used_row[r,grid[r,c]] || used_column[c,grid[r,c]] || used_block[block_index(r,c),grid[r,c]]
+			used_row[r,grid[r,c]] && throw(ArgumentError("two hints in the same row[$r,$(grid[r,c])]"))
+			used_column[c,grid[r,c]] && throw(ArgumentError("two hints in the same column[$c,$(grid[r,c])]"))
+			throw(ArgumentError("two hints in the same block[$(block_index(r,c)),$(grid[r,c])]"))
+		end
 		used_row[r,grid[r,c]] = used_column[c,grid[r,c]] = used_block[block_index(r,c),grid[r,c]] = true
 	end
 	# if all true, then it should be valid
